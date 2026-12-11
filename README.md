@@ -53,6 +53,19 @@ Two environment variables are required — the server refuses to start without e
 | `DATABASE_URL` | Postgres connection string. On Supabase use the **session pooler** (port 5432), not the transaction pooler — the migration runner holds a transaction open across statements, which transaction-mode pooling cannot support. Percent-encode any punctuation in the password. |
 | `CUTLINE_SECRET` | Signs login tokens. Any value will do locally; changing it in production logs every user out. |
 
+One more is optional:
+
+| Variable | Purpose |
+| --- | --- |
+| `GOLFKIT_API_KEY` | [GolfKit](https://golfkit.dev) course data (tee sets, scorecards, hole maps, GPS yardages, wind, live tee times), called from `server/src/golfkit.js`. Create a key at https://golfkit.dev/app. Calls are billed per success from a prepaid balance, so the key stays server-side. Without it, GolfKit calls fail with `not_configured` and nothing else is affected. |
+
+> **GolfKit licence terms.** Most GolfKit results are for real-time display to the requesting
+> golfer only: don't store them in Postgres or cache them past that golfer's session (ids such as
+> `courseId` are fine to keep). Show each result's attribution (`terms`): © OpenStreetMap for hole
+> geometry, © Mapbox for map images, Open-Meteo for wind, and the lidar source for elevation. Full
+> terms: https://api.golfkit.dev/terms. The same key powers the GolfKit MCP server in
+> [`.mcp.json`](.mcp.json) for Claude Code.
+
 ```bash
 npm run setup
 ```
@@ -100,7 +113,7 @@ The API then serves the built app too — everything on **http://localhost:4000*
 Live at **https://cutline.fly.dev**, on Fly.io with Supabase Postgres. Pushing to `main` deploys:
 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) builds the image on Fly's builders
 and releases it. The repository needs one secret, `FLY_API_TOKEN`; the app needs `CUTLINE_SECRET`
-and `DATABASE_URL` set as Fly secrets.
+and `DATABASE_URL` set as Fly secrets (plus `GOLFKIT_API_KEY` if GolfKit is used).
 
 The `Dockerfile` builds the PWA and serves it from the API process, so one container is the whole
 app.

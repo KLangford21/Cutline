@@ -3,6 +3,7 @@
 #
 # Secrets are set out of band and are never committed here:
 #   fly secrets set CUTLINE_SECRET=... DATABASE_URL=...
+#   fly secrets set GOLFKIT_API_KEY=...   (optional: GolfKit course data)
 
 app = 'cutline'
 
